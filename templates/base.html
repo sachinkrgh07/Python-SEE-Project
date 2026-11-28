@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Library Desk{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <!-- Soft reading-lamp light behind everything -->
+    <div class="lamp-glow"></div>
+
+    <!-- Top bar: only shown to logged-in users, with links for their role only -->
+    {% if session.get('username') %}
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark"></span>Campus Library Desk
+        </a>
+
+        <nav class="nav-links">
+            {% if session['role'] == 'student' %}
+                <a href="{{ url_for('student_dashboard') }}"
+                   class="{{ 'active' if request.endpoint == 'student_dashboard' }}">My dashboard</a>
+                <a href="{{ url_for('student_catalogue') }}"
+                   class="{{ 'active' if request.endpoint == 'student_catalogue' }}">Catalogue</a>
+            {% else %}
+                <a href="{{ url_for('librarian_dashboard') }}"
+                   class="{{ 'active' if request.endpoint == 'librarian_dashboard' }}">Issued books
+                    {% if pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}</a>
+                <a href="{{ url_for('librarian_catalogue') }}"
+                   class="{{ 'active' if request.endpoint == 'librarian_catalogue' }}">Catalogue</a>
+            {% endif %}
+        </nav>
+
+        <div class="user-chip">
+            <span>{{ session['full_name'] }}</span>
+            <span class="role-tag">{{ session['role'] }}</span>
+            <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="page">
+        <!-- Flash messages (success and error feedback) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-area">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

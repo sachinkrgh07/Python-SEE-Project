@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Catalogue - Campus Library Desk{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Book catalogue</h1>
+{% if role == 'librarian' %}
+    <p class="page-sub">Add new books or remove old ones. Students issue and return their own books.</p>
+{% else %}
+    <p class="page-sub">Pick any available book and press Issue.</p>
+{% endif %}
+
+<!-- Add-book form (librarian only) -->
+{% if role == 'librarian' %}
+<section class="panel">
+    <h2>Add a new book</h2>
+    <form method="post" action="{{ url_for('librarian_add_book') }}" class="add-form">
+        <div>
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" maxlength="120" required>
+        </div>
+        <div>
+            <label for="author">Author</label>
+            <input type="text" id="author" name="author" maxlength="80" required>
+        </div>
+        <div>
+            <label for="copies">Copies</label>
+            <input type="number" id="copies" name="copies" min="1" max="100" value="1" required>
+        </div>
+        <button class="btn">Add book</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="table-scroll">
+        <table class="paper-table">
+            <thead>
+                <tr>
+                    <th>Book ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Copies Available</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book['book_id'] }}</td>
+                    <td class="book-title">{{ book['title'] }}</td>
+                    <td>{{ book['author'] }}</td>
+                    <td>
+                        {% if book['copies_available'] == 0 %}
+                            <span class="tag tag-none">Not available</span>
+                        {% else %}
+                            {{ book['copies_available'] }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if role == 'librarian' %}
+                        <!-- Two clicks to remove: open the box, then confirm -->
+                        <details class="remove-box">
+                            <summary>Remove</summary>
+                            <form method="post" action="{{ url_for('librarian_remove_book', book_id=book['book_id']) }}">
+                                <button class="btn btn-small btn-danger">Yes, remove</button>
+                            </form>
+                        </details>
+                        {% elif book['copies_available'] > 0 %}
+                        <form method="post" action="{{ url_for('student_issue', book_id=book['book_id']) }}">
+                            <input type="hidden" name="came_from" value="catalogue">
+                            <button class="btn btn-small">Issue</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

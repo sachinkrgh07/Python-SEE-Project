@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}My dashboard - Campus Library Desk{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Hello, {{ session['full_name'] }}</h1>
+<p class="page-sub">Today is {{ today }}. You can hold up to {{ max_books }} books, each for {{ loan_days }} days.</p>
+
+<!-- Three quick numbers -->
+<section class="stats">
+    <div class="stat">
+        <span class="stat-number">{{ held_books|length }} / {{ max_books }}</span>
+        <span class="stat-label">Books you hold</span>
+    </div>
+    <div class="stat {{ 'stat-alert' if overdue_count > 0 }}">
+        <span class="stat-number">{{ overdue_count }}</span>
+        <span class="stat-label">Overdue now</span>
+    </div>
+    <div class="stat">
+        <span class="stat-number">Rs. {{ fines_paid }}</span>
+        <span class="stat-label">Fines on returned books</span>
+    </div>
+</section>
+
+<!-- Books the student is holding right now -->
+<section class="panel">
+    <h2>Books you are holding</h2>
+    {% if held_books %}
+    <div class="table-scroll">
+        <table class="paper-table">
+            <thead>
+                <tr><th>Title</th><th>Issued</th><th>Due date</th><th>Status</th><th>Return this book</th></tr>
+            </thead>
+            <tbody>
+                {% for book in held_books %}
+                <tr class="{{ 'row-overdue' if book['overdue'] }}">
+                    <td class="book-title">{{ book['title'] }}<br><small>{{ book['author'] }}</small></td>
+                    <td>{{ book['issue_date'] }}</td>
+                    <td>{{ book['due_date'] }}</td>
+                    <td>
+                        {% if book['overdue'] %}
+                            <span class="tag tag-overdue">OVERDUE</span>
+                            <small class="fine-note">Fine so far: Rs. {{ book['fine_so_far'] }}</small>
+                        {% else %}
+                            <span class="tag tag-ok">On time</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" class="return-form"
+                              action="{{ url_for('student_return', issue_id=book['id']) }}">
+                            <input type="date" name="return_date" value="{{ today }}"
+                                   min="{{ book['issue_date'] }}" required>
+                            <button class="btn btn-small">Return</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">You are not holding any books. Open the shelf below to pick one.</p>
+    {% endif %}
+</section>
+
+<!-- 3D shelf table. A hidden checkbox + label opens it with pure CSS (no JavaScript). -->
+<section class="shelf-section">
+    <input type="checkbox" id="shelf-toggle" class="shelf-toggle" {{ 'checked' if open_shelf }}>
+    <label for="shelf-toggle" class="shelf-button">
+        <span class="when-closed">Open the book shelf</span>
+        <span class="when-open">Close the book shelf</span>
+    </label>
+
+    <div class="shelf-stage">
+        <div class="shelf-table">
+            <div class="table-scroll">
+                <table class="paper-table">
+                    <thead>
+                        <tr><th>ID</th><th>Title</th><th>Author</th><th>Copies</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for book in all_books %}
+                        <tr class="{{ 'row-unavailable' if book['copies_available'] == 0 }}">
+                            <td>{{ book['book_id'] }}</td>
+                            <td class="book-title">{{ book['title'] }}</td>
+                            <td>{{ book['author'] }}</td>
+                            <td>
+                                {% if book['copies_available'] == 0 %}
+                                    <span class="tag tag-none">Not available</span>
+                                {% else %}
+                                    {{ book['copies_available'] }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if book['copies_available'] > 0 %}
+                                <form method="post" action="{{ url_for('student_issue', book_id=book['book_id']) }}">
+                                    <input type="hidden" name="came_from" value="dashboard">
+                                    <button class="btn btn-small">Issue</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Past returns -->
+<section class="panel">
+    <h2>Returned books</h2>
+    {% if returned_books %}
+    <div class="table-scroll">
+        <table class="paper-table">
+            <thead>
+                <tr><th>Title</th><th>Issued</th><th>Due date</th><th>Returned</th><th>Fine</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for book in returned_books %}
+                <tr>
+                    <td class="book-title">{{ book['title'] }}</td>
+                    <td>{{ book['issue_date'] }}</td>
+                    <td>{{ book['due_date'] }}</td>
+                    <td>{{ book['return_date'] }}</td>
+                    <td>{% if book['fine'] > 0 %}<span class="tag tag-overdue">Rs. {{ book['fine'] }}</span>{% else %}No fine{% endif %}</td>
+                    <td>
+                        {% if book['confirmed'] %}
+                            <span class="tag tag-ok">Confirmed</span>
+                        {% else %}
+                            <span class="tag tag-pending">Waiting for librarian</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">Books you return will be listed here, with any fine.</p>
+    {% endif %}
+</section>
+{% endblock %}

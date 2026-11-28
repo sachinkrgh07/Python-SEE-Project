@@ -1,0 +1,436 @@
+/* ============================================================
+   Campus Library Desk - style.css
+   Theme: a reading room at night. Dark teal walls, brass details,
+   ledger-paper tables, and a few 3D touches done with pure CSS.
+   ============================================================ */
+
+:root {
+    --wall: #0d1b22;
+    --wall-light: #15303a;
+    --brass: #c8a24e;
+    --brass-dark: #8f6f2a;
+    --paper: #fbf8ef;
+    --paper-line: #e6dfca;
+    --ink: #2a2118;
+    --ink-soft: #6d6254;
+    --text-light: #e8eef0;
+    --text-dim: #93a8b0;
+    --oxblood: #9b2c3a;
+    --forest: #2f7d57;
+    --wood-light: #8a5a33;
+    --wood-dark: #4a2e18;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    color: var(--text-light);
+    background: linear-gradient(160deg, var(--wall-light) 0%, var(--wall) 55%, #070e12 100%);
+    background-attachment: fixed;
+}
+
+h1, h2, .brand, .cover-title {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Lamp light (slowly breathing glow) ---------- */
+.lamp-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 60% 45% at 78% -5%, rgba(255, 206, 120, 0.22), transparent 70%);
+    animation: lamp-breathe 7s ease-in-out infinite;
+}
+@keyframes lamp-breathe {
+    0%, 100% { opacity: 0.75; }
+    50%      { opacity: 1; }
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    padding: 12px 32px;
+    background: rgba(8, 18, 23, 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--brass-dark);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    color: var(--brass);
+    text-decoration: none;
+}
+/* Tiny book icon made from a single box */
+.brand-mark {
+    width: 16px;
+    height: 22px;
+    border-radius: 2px 4px 4px 2px;
+    background: linear-gradient(90deg, #5c1620 0 22%, #9b2c3a 22%);
+    box-shadow: 2px 2px 0 var(--brass-dark);
+}
+.nav-links { display: flex; gap: 6px; margin-right: auto; }
+.nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+}
+.nav-links a:hover { color: var(--text-light); background: rgba(255, 255, 255, 0.07); }
+.nav-links a.active { color: var(--brass); background: rgba(200, 162, 78, 0.12); }
+
+.user-chip { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; }
+.role-tag {
+    padding: 2px 10px;
+    border: 1px solid var(--brass-dark);
+    border-radius: 20px;
+    color: var(--brass);
+    font-size: 0.8rem;
+}
+.logout {
+    color: var(--text-light);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    transition: background 0.2s;
+}
+.logout:hover { background: var(--oxblood); }
+
+/* ---------- Page layout ---------- */
+.page { position: relative; max-width: 1050px; margin: 0 auto; padding: 32px 24px 80px; }
+.page-title { font-size: 2.1rem; margin: 8px 0 4px; }
+.page-sub { margin: 0 0 26px; color: var(--text-dim); max-width: 60ch; }
+
+/* The dashboard opens with one soft rise, nothing else moves on load */
+.page-title, .page-sub, .stats { animation: rise 0.6s ease-out both; }
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Flash messages ---------- */
+.flash-area { display: grid; gap: 10px; margin-bottom: 22px; }
+.flash {
+    padding: 13px 18px;
+    border-radius: 6px;
+    border-left: 5px solid;
+    background: rgba(255, 255, 255, 0.07);
+    animation: slide-in 0.4s ease-out both;
+}
+.flash.success { border-color: #4fb383; color: #c9f1dc; }
+.flash.error   { border-color: #e0586a; color: #ffd3d8; }
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(-24px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Stat tiles ---------- */
+.stats { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
+.stat {
+    flex: 1 1 180px;
+    padding: 18px 22px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.stat-number { display: block; font-family: Georgia, serif; font-size: 2rem; color: var(--brass); }
+.stat-label  { color: var(--text-dim); font-size: 0.9rem; }
+.stat-alert  { border-color: var(--oxblood); }
+.stat-alert .stat-number { color: #ff8b99; }
+
+/* ---------- Paper panels and tables ---------- */
+.panel {
+    margin-bottom: 30px;
+    padding: 24px 26px;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 1px 0 #fff inset, 0 2px 3px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.panel h2 { margin: 0 0 14px; font-size: 1.35rem; }
+
+.table-scroll { overflow-x: auto; }
+.paper-table { width: 100%; border-collapse: collapse; color: var(--ink); }
+.paper-table th {
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    color: #f6ead0;
+    background: linear-gradient(#3b2a1b, #2a1d12);
+    border-bottom: 3px solid var(--brass);
+}
+.paper-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--paper-line);
+    vertical-align: middle;
+}
+.paper-table tbody tr { transition: background 0.2s; }
+.paper-table tbody tr:hover { background: #f3ecd6; }
+.book-title { font-family: Georgia, serif; font-weight: 600; }
+.paper-table small { color: var(--ink-soft); }
+.row-overdue { background: #fbe9e6; }
+.row-overdue:hover { background: #f8ddd8 !important; }
+.row-unavailable td { opacity: 0.6; }
+.empty { margin: 0; color: var(--ink-soft); }
+.fine-note { display: block; margin-top: 4px; }
+
+/* ---------- Tags ---------- */
+.tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.tag-ok       { background: #dcf1e5; color: #1d5a3b; }
+.tag-overdue  { background: var(--oxblood); color: #fff; }
+.tag-none     { background: #e8e1d0; color: var(--ink-soft); }
+.tag-returned { background: #e4e8ea; color: #3d4b52; }
+
+/* ---------- Buttons and inputs ---------- */
+.btn {
+    cursor: pointer;
+    border: 0;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    color: #2a1d08;
+    background: linear-gradient(#e6c777, var(--brass) 55%, var(--brass-dark));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 4px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover  { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 8px 16px rgba(0, 0, 0, 0.4); }
+.btn:active { transform: translateY(1px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
+.btn-small { padding: 6px 16px; }
+.btn-wide  { width: 100%; margin-top: 22px; }
+
+input[type="text"], input[type="password"], input[type="date"], input[type="number"] {
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #b9ae97;
+    background: #fffdf7;
+    color: var(--ink);
+}
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.return-form { display: flex; gap: 8px; align-items: center; }
+.return-form input { padding: 6px 8px; }
+
+/* ============================================================
+   LOGIN PAGE and the 3D spinning book
+   ============================================================ */
+.login-page .page { max-width: none; padding: 0; }
+.login-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    padding: 40px 24px;
+}
+/* On the login page the flash area floats above the card */
+.login-page .flash-area { position: fixed; top: 20px; left: 50%; translate: -50% 0; z-index: 20; width: min(440px, 92vw); }
+
+.book-scene { width: 240px; height: 340px; perspective: 1100px; position: relative; }
+.book {
+    position: absolute;
+    left: 40px;
+    top: 40px;
+    width: 160px;
+    height: 220px;
+    transform-style: preserve-3d;
+    animation: book-spin 16s linear infinite;
+}
+@keyframes book-spin {
+    from { transform: rotateX(-12deg) rotateY(0deg); }
+    to   { transform: rotateX(-12deg) rotateY(360deg); }
+}
+.face { position: absolute; }
+/* Book size: 160 wide, 220 tall, 44 thick. Each face is pushed out from the centre. */
+.face.front, .face.back {
+    width: 160px; height: 220px;
+    background: linear-gradient(135deg, #8d2a38, #5c1620);
+    border-radius: 3px 8px 8px 3px;
+    box-shadow: inset 0 0 0 7px rgba(0, 0, 0, 0.12), inset 0 0 0 9px rgba(200, 162, 78, 0.55);
+}
+.face.front { transform: translateZ(22px); display: flex; align-items: center; justify-content: center; }
+.face.back  { transform: translateZ(-22px) rotateY(180deg); }
+.cover-title {
+    text-align: center;
+    font-size: 1.45rem;
+    line-height: 1.25;
+    color: var(--brass);
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 220, 140, 0.35);
+}
+.face.spine {
+    width: 44px; height: 220px; left: 58px;
+    background: linear-gradient(90deg, #4a1019, #7d2230 50%, #4a1019);
+    transform: rotateY(-90deg) translateZ(80px);
+}
+.face.pages-side {
+    width: 44px; height: 220px; left: 58px;
+    background: repeating-linear-gradient(90deg, #f6efdb 0 2px, #d8ccb0 2px 3px);
+    transform: rotateY(90deg) translateZ(80px);
+}
+.face.pages-top, .face.pages-bottom {
+    width: 160px; height: 44px; top: 88px;
+    background: repeating-linear-gradient(0deg, #f6efdb 0 2px, #d8ccb0 2px 3px);
+}
+.face.pages-top    { transform: rotateX(90deg) translateZ(110px); }
+.face.pages-bottom { transform: rotateX(-90deg) translateZ(110px); }
+.book-shadow {
+    position: absolute;
+    left: 30px; bottom: 6px;
+    width: 180px; height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+}
+
+.login-card {
+    width: min(400px, 100%);
+    padding: 34px 34px 30px;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 8px;
+    box-shadow: 0 1px 0 #fff inset, 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.login-card h1 { margin: 0; font-size: 1.9rem; }
+.login-sub { margin: 4px 0 22px; color: var(--ink-soft); }
+.login-card label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 0.92rem; }
+.login-card input { width: 100%; }
+
+/* ============================================================
+   3D BOOK SHELF TABLE (student dashboard)
+   A hidden checkbox is toggled by its label, so it opens with no JavaScript.
+   ============================================================ */
+.shelf-section { margin-bottom: 30px; }
+.shelf-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.shelf-button {
+    display: inline-block;
+    cursor: pointer;
+    padding: 14px 28px;
+    font-weight: 600;
+    color: #2a1d08;
+    border-radius: 6px;
+    background: linear-gradient(#e6c777, var(--brass) 55%, var(--brass-dark));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 6px 0 #6c5120, 0 14px 22px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.shelf-button:hover  { transform: translateY(-2px); }
+.shelf-button:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 0 #6c5120, 0 4px 8px rgba(0, 0, 0, 0.45); }
+.shelf-toggle:focus-visible + .shelf-button { outline: 3px solid #fff; outline-offset: 3px; }
+.shelf-button .when-open { display: none; }
+.shelf-toggle:checked + .shelf-button .when-open   { display: inline; }
+.shelf-toggle:checked + .shelf-button .when-closed { display: none; }
+
+.shelf-stage { display: none; perspective: 1500px; padding: 34px 0 60px; }
+.shelf-toggle:checked ~ .shelf-stage { display: block; }
+
+/* The table top: a walnut frame, tilted back, with a thick edge built from stacked shadows */
+.shelf-table {
+    padding: 16px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--wood-light), var(--wood-dark));
+    transform-origin: 50% 0;
+    transform: rotateX(16deg);
+    animation: shelf-unfold 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    box-shadow:
+        0 1px 0 #6b4424, 0 2px 0 #643f21, 0 3px 0 #5d3a1e, 0 4px 0 #563519,
+        0 5px 0 #4f3016, 0 6px 0 #482b13, 0 7px 0 #412610, 0 8px 0 #3a220e,
+        0 9px 0 #331e0c, 0 10px 0 #2c1a0a,
+        0 36px 50px rgba(0, 0, 0, 0.55);
+}
+@keyframes shelf-unfold {
+    from { opacity: 0; transform: rotateX(-80deg); }
+    to   { opacity: 1; transform: rotateX(16deg); }
+}
+.shelf-table .table-scroll { background: var(--paper); border-radius: 3px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 700px) {
+    .topbar { padding: 12px 16px; }
+    .nav-links { order: 3; width: 100%; }
+    .login-wrap { gap: 20px; }
+    .shelf-table { transform: rotateX(8deg); }
+}
+
+/* ---------- Respect people who turn animations off ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+/* ============================================================
+   Return confirmation (notification badge, banner, pending tags)
+   ============================================================ */
+.badge {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: var(--oxblood);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    animation: badge-pulse 2s ease-in-out infinite;
+}
+@keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224, 88, 106, 0.6); }
+    50%      { box-shadow: 0 0 0 6px rgba(224, 88, 106, 0); }
+}
+.notice {
+    margin-bottom: 22px;
+    padding: 14px 20px;
+    border-radius: 6px;
+    border-left: 5px solid var(--brass);
+    background: rgba(200, 162, 78, 0.14);
+    color: #f3e2b5;
+    animation: slide-in 0.4s ease-out both;
+}
+.tag-pending { background: #f3dfa6; color: #5c4210; }
+.row-pending { background: #fbf3d9; }
+.row-pending:hover { background: #f7ebc4 !important; }
+.stat-pending { border-color: var(--brass); }
+
+
+/* ============================================================
+   Librarian: add and remove books
+   ============================================================ */
+.add-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.add-form label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+.add-form input[type="text"] { width: 240px; max-width: 100%; }
+.add-form input[type="number"] { width: 90px; }
+
+.remove-box summary {
+    display: inline-block;
+    cursor: pointer;
+    padding: 5px 14px;
+    border-radius: 6px;
+    color: var(--oxblood);
+    border: 1px solid var(--oxblood);
+    list-style: none;
+    transition: background 0.2s, color 0.2s;
+}
+.remove-box summary::-webkit-details-marker { display: none; }
+.remove-box summary:hover { background: var(--oxblood); color: #fff; }
+.remove-box[open] summary { margin-bottom: 8px; }
+.btn-danger { color: #fff; background: linear-gradient(#c04555, var(--oxblood) 55%, #6e1d28); }

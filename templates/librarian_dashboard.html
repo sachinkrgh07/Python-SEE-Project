@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Issued books - Campus Library Desk{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Issued books</h1>
+<p class="page-sub">Every book that has left the library, with the student and the due date.</p>
+
+<!-- Notification: shown only when students have returned books that need confirming -->
+{% if pending_count %}
+<div class="notice">
+    <strong>{{ pending_count }} returned book{{ 's' if pending_count > 1 }} waiting for your confirmation.</strong>
+    Check the book is back on the shelf, then press Confirm return.
+</div>
+{% endif %}
+
+<section class="stats">
+    <div class="stat">
+        <span class="stat-number">{{ out_count }}</span>
+        <span class="stat-label">Books out now</span>
+    </div>
+    <div class="stat {{ 'stat-alert' if overdue_count > 0 }}">
+        <span class="stat-number">{{ overdue_count }}</span>
+        <span class="stat-label">Overdue now</span>
+    </div>
+    <div class="stat {{ 'stat-pending' if pending_count > 0 }}">
+        <span class="stat-number">{{ pending_count }}</span>
+        <span class="stat-label">Returns to confirm</span>
+    </div>
+</section>
+
+<section class="panel">
+    {% if issued_books %}
+    <div class="table-scroll">
+        <table class="paper-table">
+            <thead>
+                <tr><th>Student</th><th>Book</th><th>Issued</th><th>Due date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for book in issued_books %}
+                <tr class="{{ 'row-overdue' if book['overdue'] }} {{ 'row-pending' if book['return_date'] and not book['confirmed'] }}">
+                    <td>{{ book['full_name'] }}<br><small>{{ book['student_username'] }}</small></td>
+                    <td class="book-title">{{ book['title'] }}</td>
+                    <td>{{ book['issue_date'] }}</td>
+                    <td>{{ book['due_date'] }}</td>
+                    <td>
+                        {% if book['return_date'] and not book['confirmed'] %}
+                            <span class="tag tag-pending">Return pending</span>
+                            <small class="fine-note">Student returned on {{ book['return_date'] }}{% if book['fine'] > 0 %} - Fine: Rs. {{ book['fine'] }}{% endif %}</small>
+                        {% elif book['return_date'] %}
+                            <span class="tag tag-returned">Returned {{ book['return_date'] }}</span>
+                            {% if book['fine'] > 0 %}<small class="fine-note">Fine: Rs. {{ book['fine'] }}</small>{% endif %}
+                        {% elif book['overdue'] %}
+                            <span class="tag tag-overdue">OVERDUE</span>
+                        {% else %}
+                            <span class="tag tag-ok">On time</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if book['return_date'] and not book['confirmed'] %}
+                        <form method="post" action="{{ url_for('librarian_confirm', issue_id=book['id']) }}">
+                            <button class="btn btn-small">Confirm return</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty">No books have been issued yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
